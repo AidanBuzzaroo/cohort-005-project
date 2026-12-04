@@ -24,6 +24,7 @@ import {
 import {
   computeResult,
   getBestAttempt,
+  getLessonQuiz,
   getQuizByLessonId,
   getQuizWithQuestions,
 } from "~/modules/lesson-viewer/quiz.server";
@@ -43,8 +44,6 @@ import { MAX_NOTE_LENGTH } from "~/lib/notes";
 import { renderMarkdown } from "~/lib/markdown.server";
 import { parseFormData } from "~/lib/validation";
 import { db } from "~/db";
-import { quizzes } from "~/db/schema";
-import { eq } from "drizzle-orm";
 import { FullLesson } from "~/components/lesson-full";
 import { LockedLesson } from "~/components/lesson-locked";
 import { LessonError } from "~/components/lesson-error";
@@ -430,10 +429,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     if (isNaN(quizId)) {
       throw data("Invalid quiz ID", { status: 400 });
     }
-    // Scope the quiz to this lesson so a quiz elsewhere can't be reached by
-    // posting its id to this route.
-    const quiz = db.select().from(quizzes).where(eq(quizzes.id, quizId)).get();
-    if (!quiz || quiz.lessonId !== lessonId) {
+    if (!getLessonQuiz(quizId, lessonId)) {
       throw data("Quiz not found", { status: 404 });
     }
 
