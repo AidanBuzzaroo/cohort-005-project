@@ -9,6 +9,15 @@ export type NoteDraftStatus =
   | { kind: "saved"; updatedAt: string }
   | { kind: "blank" };
 
+/** A save the server refused, and the text that was in the box when it did. */
+export type FailedSave = { body: string; error: string };
+
+export type NoteDraftInput = {
+  draft: string;
+  saved: SavedNote | null;
+  failed?: FailedSave;
+};
+
 export type NoteDraft = {
   status: NoteDraftStatus;
   canSave: boolean;
@@ -16,19 +25,17 @@ export type NoteDraft = {
   maxLength: number;
 };
 
-export function describe({
+export function describeDraft({
   draft,
   saved,
-  error,
-}: {
-  draft: string;
-  saved: SavedNote | null;
-  error?: string;
-}): NoteDraft {
+  failed,
+}: NoteDraftInput): NoteDraft {
   const body = draft.trim();
   const length = body.length;
   const tooLong = length > MAX_NOTE_LENGTH;
   const changed = body !== saved?.body;
+  // Once the Student edits the text, the server's error is about other text.
+  const error = failed?.body === draft ? failed.error : undefined;
 
   return {
     status: statusOf({ length, tooLong, changed, saved, error }),

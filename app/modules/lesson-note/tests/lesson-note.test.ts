@@ -75,21 +75,33 @@ describe("describeNoteDraft", () => {
     expect(draft.status).toEqual({ kind: "too-long" });
   });
 
-  it("shows the server's error", () => {
+  it("shows the server's error for the text it refused", () => {
     const draft = describeNoteDraft({
       draft: "Something",
       saved: null,
-      error: "Could not save",
+      failed: { body: "Something", error: "Could not save" },
     });
     expect(draft.status).toEqual({ kind: "error", message: "Could not save" });
     expect(draft.canSave).toBe(true);
+  });
+
+  it("drops the server's error once the text is edited", () => {
+    const draft = describeNoteDraft({
+      draft: "Something else",
+      saved: null,
+      failed: { body: "Something", error: "Could not save" },
+    });
+    expect(draft.status).toEqual({ kind: "unsaved" });
   });
 
   it("prefers the length warning over a stale server error", () => {
     const draft = describeNoteDraft({
       draft: "a".repeat(MAX_NOTE_LENGTH + 1),
       saved: null,
-      error: "Could not save",
+      failed: {
+        body: "a".repeat(MAX_NOTE_LENGTH + 1),
+        error: "Could not save",
+      },
     });
     expect(draft.status).toEqual({ kind: "too-long" });
   });

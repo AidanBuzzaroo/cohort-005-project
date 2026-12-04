@@ -15,11 +15,13 @@ import {
 export function LessonNote({ note }: { note: SavedNote | null }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [body, setBody] = useState(note?.body ?? "");
+  const [sentBody, setSentBody] = useState<string | null>(null);
   const isSaving = fetcher.state !== "idle";
+  const error = fetcher.data?.error;
   const draft = describeNoteDraft({
     draft: body,
     saved: note,
-    error: fetcher.data?.error,
+    failed: error && sentBody !== null ? { body: sentBody, error } : undefined,
   });
 
   return (
@@ -27,7 +29,11 @@ export function LessonNote({ note }: { note: SavedNote | null }) {
       <CardContent className="p-6">
         <NoteHeader />
 
-        <fetcher.Form method="post" className="space-y-2">
+        <fetcher.Form
+          method="post"
+          className="space-y-2"
+          onSubmit={() => setSentBody(body)}
+        >
           <input type="hidden" name="intent" value="save-note" />
           <Textarea
             name="body"
