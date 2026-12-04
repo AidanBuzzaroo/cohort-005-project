@@ -121,6 +121,7 @@
       }
     },
     // Files already over a size limit. Remove each entry once the file is split.
+    // The lists only shrink: scripts/check-lint-exemptions.ts rejects additions.
     {
       "files": [
         "app/lib/comments.server.test.ts",

@@ -71,7 +71,9 @@ module.exports = {
         "No dependency cycles. Scope to `^${R}/` if you want to allow cycles outside packages.",
       severity: "error",
       from: {},
-      to: { circular: true },
+      // Runtime cycles only. Type-only imports vanish at compile time, and
+      // tsPreCompilationDeps below makes them visible to the other rules.
+      to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only"] } },
     },
 
     // --- Layering (optional, off by default) ----------------------------------
@@ -95,6 +97,22 @@ module.exports = {
       to: { path: ["^app/db/", "^node_modules/(drizzle-orm|better-sqlite3)/"] },
     },
     {
+      name: "module-lib-no-db-connection",
+      comment:
+        "A module's implementation takes the database as an argument, so its tests can pass createTestDb(). Only an entry point opens the connection and hands it in (see instructor-analytics/index.server.ts).",
+      severity: "error",
+      from: { path: `^${R}/[^/]+/lib/` },
+      to: { path: "^app/db/index\\.ts$" },
+    },
+    {
+      name: "modules-no-components",
+      comment:
+        "Modules sit below the UI. A type a component and a module share lives in the module, and the component imports it from the module's entry point.",
+      severity: "error",
+      from: { path: `^${R}/` },
+      to: { path: "^app/components/" },
+    },
+    {
       name: "components-no-db-connection",
       comment:
         "Components ship to the browser, so they may not open the database connection: it pulls better-sqlite3 into the client bundle and breaks hydration. Get data through a loader instead.",
@@ -107,6 +125,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    // Count `import type` too: a type import still points one layer at another.
+    tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {
       extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],

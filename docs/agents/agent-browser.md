@@ -12,6 +12,28 @@ npm install -g agent-browser
 agent-browser install
 ```
 
+The factory workflows run both before the agent starts, so in a workflow run
+`agent-browser` is already on the path.
+
+## Signing in
+
+Most pages answer 401 until the session has a user. With `npm run dev`
+running, post to the DevUI panel's endpoint from the page, then load the page
+you want:
+
+```bash
+agent-browser open http://localhost:5173/
+agent-browser eval "fetch('/api/switch-user',{method:'POST',body:new URLSearchParams({userId:'5'}),redirect:'manual'}).then(r=>r.status)"
+```
+
+The seed is deterministic, so these ids hold on every fresh database:
+
+| id  | Who                    | Use it for                                                                               |
+| --- | ---------------------- | ---------------------------------------------------------------------------------------- |
+| 1   | Alex Rivera, admin     | admin pages                                                                              |
+| 2   | Sarah Chen, instructor | instructor pages: teaches `introduction-to-typescript`                                   |
+| 5   | Emma Wilson, student   | a learner: enrolled in `introduction-to-typescript` and `building-rest-apis-with-nodejs` |
+
 ## Asking your own question
 
 Start the app with `npm run dev` first. The examples below use

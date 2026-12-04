@@ -25,5 +25,7 @@ Enforced by dependency-cruiser (`.dependency-cruiser.cjs`). Run `npm run lint:bo
 2. **Intra-module freedom.** A module's own files import each other freely.
 3. **Tests through the entry points.** Files in `<module>/tests/` import any module's entry points and their own `tests/` fixtures, never any module's subfolder internals, not even their own. Nothing outside `tests/` may import from it.
 4. **No cycles.** No dependency cycles anywhere in `app/`.
+5. **The database comes in as an argument.** Files in `<module>/lib/` never import `~/db`; an entry point opens the connection and passes it in, so tests can pass `createTestDb()`. See `instructor-analytics/index.server.ts`.
+6. **Modules sit below the UI.** Nothing in a module imports from `app/components/`, types included. A type both share lives in the module.
 
 Modules are flat: one level of folders under `app/modules/`. A module may not contain another module.
