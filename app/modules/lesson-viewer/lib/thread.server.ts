@@ -1,31 +1,13 @@
 import { asc, eq } from "drizzle-orm";
-import type { RenderedComment } from "~/components/comment-thread";
-import { db } from "~/db";
+import type { Db } from "./db";
 import { comments, users, UserRole } from "~/db/schema";
 import { renderComment } from "~/lib/comment-markdown.server";
-import { markdown, type Markdown } from "~/lib/text";
+import { markdown } from "~/lib/text";
 import { getCourseForLesson } from "./course.server";
+import type { RenderedComment, ThreadComment } from "./thread-types";
 
-export type CommentAuthor = {
-  id: number;
-  name: string;
-  avatarUrl: string | null;
-  isInstructor: boolean;
-  isPlatformAdmin: boolean;
-};
-
-export type ThreadComment = {
-  id: number;
-  body: Markdown;
-  createdAt: string;
-  editedAt: string | null;
-  deleted: boolean;
-  author: CommentAuthor;
-  replies: ThreadComment[];
-};
-
-export function getLessonThread(lessonId: number): ThreadComment[] {
-  const course = getCourseForLesson(lessonId);
+export function getLessonThread(db: Db, lessonId: number): ThreadComment[] {
+  const course = getCourseForLesson(db, lessonId);
   if (!course) return [];
 
   const rows = db

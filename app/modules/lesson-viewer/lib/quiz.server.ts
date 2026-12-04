@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db } from "~/db";
+import type { Db } from "./db";
 import {
   quizAnswers,
   quizAttempts,
@@ -8,7 +8,7 @@ import {
   quizzes,
 } from "~/db/schema";
 
-export function getQuizByLessonId(lessonId: number) {
+export function getQuizByLessonId(db: Db, lessonId: number) {
   return db.select().from(quizzes).where(eq(quizzes.lessonId, lessonId)).get();
 }
 
@@ -16,7 +16,7 @@ export function getQuizByLessonId(lessonId: number) {
  * The quiz, only if it belongs to this lesson, so a quiz elsewhere can't be
  * reached by posting its id to another lesson's page.
  */
-export function getLessonQuiz(quizId: number, lessonId: number) {
+export function getLessonQuiz(db: Db, quizId: number, lessonId: number) {
   return db
     .select()
     .from(quizzes)
@@ -24,7 +24,7 @@ export function getLessonQuiz(quizId: number, lessonId: number) {
     .get();
 }
 
-export function getQuizWithQuestions(quizId: number) {
+export function getQuizWithQuestions(db: Db, quizId: number) {
   const quiz = db.select().from(quizzes).where(eq(quizzes.id, quizId)).get();
   if (!quiz) return null;
 
@@ -47,7 +47,7 @@ export function getQuizWithQuestions(quizId: number) {
   return { ...quiz, questions: questionsWithOptions };
 }
 
-export function getBestAttempt(userId: number, quizId: number) {
+export function getBestAttempt(db: Db, userId: number, quizId: number) {
   return db
     .select()
     .from(quizAttempts)
@@ -75,9 +75,12 @@ export type QuestionResult = {
 };
 
 export function computeResult(
-  userId: number,
-  quizId: number,
-  selectedAnswers: Record<number, number>
+  db: Db,
+  {
+    userId,
+    quizId,
+    selectedAnswers,
+  }: { userId: number; quizId: number; selectedAnswers: Record<number, number> }
 ) {
   try {
     const quiz = db.select().from(quizzes).where(eq(quizzes.id, quizId)).get();

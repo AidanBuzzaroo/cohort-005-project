@@ -1,5 +1,5 @@
 import { and, desc, eq, or, sql } from "drizzle-orm";
-import { db } from "~/db";
+import type { Db } from "./db";
 import {
   categories,
   comments,
@@ -12,7 +12,7 @@ import {
   LessonProgressStatus,
 } from "~/db/schema";
 
-export function getCourseWithDetails(id: number) {
+export function getCourseWithDetails(db: Db, id: number) {
   const course = db
     .select({
       id: courses.id,
@@ -69,19 +69,19 @@ export function getCourseWithDetails(id: number) {
   };
 }
 
-export function getLessonById(id: number) {
+export function getLessonById(db: Db, id: number) {
   return db.select().from(lessons).where(eq(lessons.id, id)).get();
 }
 
-export function getModuleById(id: number) {
+export function getModuleById(db: Db, id: number) {
   return db.select().from(modules).where(eq(modules.id, id)).get();
 }
 
-export function getUserById(id: number) {
+export function getUserById(db: Db, id: number) {
   return db.select().from(users).where(eq(users.id, id)).get();
 }
 
-export function getLessonProgress(userId: number, lessonId: number) {
+export function getLessonProgress(db: Db, userId: number, lessonId: number) {
   return db
     .select()
     .from(lessonProgress)
@@ -94,7 +94,11 @@ export function getLessonProgress(userId: number, lessonId: number) {
     .get();
 }
 
-export function getLessonProgressForCourse(userId: number, courseId: number) {
+export function getLessonProgressForCourse(
+  db: Db,
+  userId: number,
+  courseId: number
+) {
   const courseModules = db
     .select({ id: modules.id })
     .from(modules)
@@ -123,8 +127,8 @@ export function getLessonProgressForCourse(userId: number, courseId: number) {
     .all();
 }
 
-export function markLessonComplete(userId: number, lessonId: number) {
-  const existing = getLessonProgress(userId, lessonId);
+export function markLessonComplete(db: Db, userId: number, lessonId: number) {
+  const existing = getLessonProgress(db, userId, lessonId);
 
   if (existing) {
     return db
@@ -150,8 +154,8 @@ export function markLessonComplete(userId: number, lessonId: number) {
     .get();
 }
 
-export function markLessonInProgress(userId: number, lessonId: number) {
-  const existing = getLessonProgress(userId, lessonId);
+export function markLessonInProgress(db: Db, userId: number, lessonId: number) {
+  const existing = getLessonProgress(db, userId, lessonId);
 
   if (existing) {
     if (existing.status === LessonProgressStatus.Completed) {
@@ -176,7 +180,7 @@ export function markLessonInProgress(userId: number, lessonId: number) {
     .get();
 }
 
-export function getLastWatchPosition(userId: number, lessonId: number) {
+export function getLastWatchPosition(db: Db, userId: number, lessonId: number) {
   const lastEvent = db
     .select()
     .from(videoWatchEvents)
@@ -194,9 +198,12 @@ export function getLastWatchPosition(userId: number, lessonId: number) {
 }
 
 export function calculateWatchProgress(
-  userId: number,
-  lessonId: number,
-  videoDurationSeconds: number
+  db: Db,
+  {
+    userId,
+    lessonId,
+    videoDurationSeconds,
+  }: { userId: number; lessonId: number; videoDurationSeconds: number }
 ) {
   if (videoDurationSeconds <= 0) return 0;
 
@@ -216,7 +223,7 @@ export function calculateWatchProgress(
   return Math.min(Math.round((maxPosition / videoDurationSeconds) * 100), 100);
 }
 
-export function getCourseForLesson(lessonId: number) {
+export function getCourseForLesson(db: Db, lessonId: number) {
   return db
     .select({
       courseId: courses.id,
@@ -231,7 +238,7 @@ export function getCourseForLesson(lessonId: number) {
     .get();
 }
 
-export function getCommentById(commentId: number) {
+export function getCommentById(db: Db, commentId: number) {
   return db.select().from(comments).where(eq(comments.id, commentId)).get();
 }
 
